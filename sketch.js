@@ -167,10 +167,17 @@ const ARCHIVE_GROW = 500;
 const ARCHIVE_WORDS = ["graphicsword.png", "videoswords.png", "photosword.png", "printsword.png"];
 const ARCHIVE_WORD_FIT = 0.6;
 const ARCHIVE_WORD_MARGIN = 40;
-const ARCHIVE_PAGES = ["graphics", "videos", "photos", null];
-const ARCHIVE_COVERS = ["graphics/graphics_cover.jpg", "videos.mp4", "photos/0H0A9548.jpg", null];
+const ARCHIVE_PAGES = ["graphics", "videos", "photos", "prints"];
+const ARCHIVE_COVERS = ["graphics/graphics_cover.jpg", "videos.mp4", "photos/0H0A9548.jpg", "prints/001.jpg"];
 const ARCHIVE_NUMS = ["graphicsnumber.png", "videosnumber.png", "photosnumber.png", "printsnumber.png"];
 const ARCHIVE_NUM_PER_LINE = 3;
+const BOOK_DIR = "prints/";
+const BOOK_PAGES = 108;
+const BOOK_FLIP = 700;
+const BOOK_SIDE = 120;
+const BOOK_PAD = 60;
+const BOOK_SHADOW = 0.18;
+const BOOK_SWIPE = 60;
 const ARCHIVE_NUM_LINE_GAP = 3;
 const PRODUCT_WORDS = ["outerword.png", "bottomword.png", "innerwearword.png"];
 const PRODUCT_NUMS = ["outernumber.png", "bottomnumber.png", "innerwearnumber.png"];
@@ -329,6 +336,13 @@ let galIdx = 0;
 let galPrev = -1;
 let galDir = 1;
 let galT = 1;
+let bookImgs = [];
+let bookIdx = 0;
+let bookFrom = 0;
+let bookT = 1;
+let bookSwipeAcc = 0;
+let bookSwipeLast = 0;
+let bookSwipeLock = false;
 let galArrowHover = 0;
 let galBuyHover = false;
 let galThumbs = {};
@@ -548,6 +562,7 @@ function drawPanel() {
     const bh = drawPanelFrame(easeInOut(subV), true, (x, y, w, h) => {
       if (GALLERIES[subPage]) drawGallery(subPage, x, y, w, h, subOn && !indexOpen && indexV < 0.01);
       if (subPage === "videos") drawVideo(x, y, w, h, subOn);
+      if (subPage === "prints") drawBook(x, y, w, h, subOn);
       if (subPage === "decode_sub") drawDecodeChart(x, y, w, h, dt);
       drawSaved(x, y, w, h);
       if (indexV > 0.001) drawIndex(subPage, x, y, w, h, subOn && indexOpen);
@@ -853,12 +868,149 @@ function drawSaved(x, y, w, h) {
 }
 
 function galGo(d) {
+  if (subPage === "prints") {
+    bookGo(d);
+    return;
+  }
   const list = GALLERIES[subPage];
   if (!list || list.length < 2) return;
   galPrev = galIdx;
   galIdx = (galIdx + d + list.length) % list.length;
   galDir = d;
   galT = 0;
+}
+
+function bookList() {
+  const n = BOOK_PAGES % 2 === 0 ? BOOK_PAGES : BOOK_PAGES + 1;
+  return n;
+}
+
+function bookPageFile(i) {
+  const n = bookList();
+  let p = i;
+  if (n !== BOOK_PAGES) {
+    if (i === n - 2) return null;
+    if (i === n - 1) p = BOOK_PAGES - 1;
+  }
+  return BOOK_DIR + String(p + 1).padStart(3, "0") + ".jpg";
+}
+
+function bookImg(i) {
+  const n = bookList();
+  if (i < 0 || i >= n) return null;
+  const f = bookPageFile(i);
+  if (!f) return null;
+  if (!bookImgs[i]) {
+    const im = new Image();
+    im.onerror = () => { console.log("책 페이지를 못 찾았어요: " + f); };
+    im.src = encodeURI(f);
+    bookImgs[i] = im;
+  }
+  return bookImgs[i].complete && bookImgs[i].naturalWidth ? bookImgs[i] : null;
+}
+
+function bookGo(d) {
+  const L = bookList() / 2;
+  const next = constrain(bookIdx + d, 0, L);
+  if (next === bookIdx) return;
+  if (bookT < 1) bookT = 1;
+  bookFrom = bookIdx;
+  bookIdx = next;
+  bookT = 0;
+}
+
+function drawBook(x, y, w, h, active) {
+  const n = bookList();
+  const L = n / 2;
+  bookT = min(1, bookT + deltaTime / BOOK_FLIP);
+  const e = easeInOut(bookT);
+  const pw = min((w - BOOK_SIDE * 2) / 2, h - BOOK_PAD * 2);
+  const ph = pw;
+  const off = (s) => (s === 0 ? -pw / 2 : s === L ? pw / 2 : 0);
+  const flipping = bookT < 1 && bookFrom !== bookIdx;
+  const sx = x + w / 2 + (flipping ? lerp(off(bookFrom), off(bookIdx), e) : off(bookIdx));
+  const ty = y + h / 2 - ph / 2;
+  for (let k = -4; k <= 4; k++) {
+    bookImg(bookIdx * 2 - 1 + k);
+  }
+  const ctx = drawingContext;
+  const keep = {};
+  const page = (i, px, pwid, flip) => {
+    if (i < 0 || i >= n || pwid <= 0.5) return;
+    const im = bookImg(i);
+    const hh = ph * (1 + 0.04 * flip);
+    const yy = ty - (hh - ph) / 2;
+    if (im) {
+      const ck = "book_" + i;
+      keep[ck] = true;
+      ctx.drawImage(hqSource(ck, im, pw), px, yy, pwid, hh);
+    } else {
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(px, yy, pwid, hh);
+    }
+  };
+  let lo = bookIdx, leftI = -1, rightI = -1;
+  if (flipping) lo = min(bookFrom, bookIdx);
+  leftI = lo > 0 ? lo * 2 - 1 : -1;
+  rightI = (flipping ? lo + 1 : lo) < L ? (flipping ? lo + 1 : lo) * 2 : -1;
+  const th = flipping ? (bookIdx > bookFrom ? e * PI : (1 - e) * PI) : 0;
+  const leafRight = flipping && Math.cos(th) >= 0;
+  const hasL = leftI >= 0 || (flipping && !leafRight);
+  const hasR = rightI >= 0 || leafRight;
+  const lwNow = pw * abs(Math.cos(th));
+  const bx0 = leftI >= 0 ? sx - pw : hasL ? sx - lwNow : sx;
+  const bx1 = rightI >= 0 ? sx + pw : hasR ? sx + lwNow : sx;
+  if (bx1 > bx0) softShadow([[bx0, ty], [bx1, ty], [bx1, ty + ph], [bx0, ty + ph]], null, BOOK_SHADOW, 30);
+  if (leftI >= 0) page(leftI, sx - pw, pw, 0);
+  if (rightI >= 0) page(rightI, sx, pw, 0);
+  if (leftI >= 0 && rightI >= 0) {
+    const gr = ctx.createLinearGradient(sx - pw * 0.06, 0, sx + pw * 0.06, 0);
+    gr.addColorStop(0, "rgba(0,0,0,0)");
+    gr.addColorStop(0.5, "rgba(0,0,0,0.12)");
+    gr.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = gr;
+    ctx.fillRect(sx - pw * 0.06, ty, pw * 0.12, ph);
+  }
+  if (flipping) {
+    const leaf = lo;
+    const c = Math.cos(th), sn = Math.sin(th);
+    const lw = pw * abs(c);
+    if (c >= 0) {
+      page(leaf * 2, sx, lw, sn);
+      ctx.fillStyle = "rgba(0,0,0," + (0.18 * sn) + ")";
+      ctx.fillRect(sx, ty - ph * 0.02 * sn, lw, ph * (1 + 0.04 * sn));
+    } else {
+      page(leaf * 2 + 1, sx - lw, lw, sn);
+      ctx.fillStyle = "rgba(0,0,0," + (0.12 * sn) + ")";
+      ctx.fillRect(sx - lw, ty - ph * 0.02 * sn, lw, ph * (1 + 0.04 * sn));
+    }
+  }
+  for (const ck in hqCache) {
+    if (ck.startsWith("book_") && !keep[ck]) delete hqCache[ck];
+  }
+  const cy = y + h / 2;
+  const lx = x + BOOK_SIDE / 2, rx = x + w - BOOK_SIDE / 2;
+  const r = GAL_ARROW / 2;
+  const canL = bookIdx > 0, canR = bookIdx < L;
+  const overPageL = active && canL && mouseX > bx0 && mouseX < sx && mouseY > ty && mouseY < ty + ph;
+  const overPageR = active && canR && mouseX > sx && mouseX < bx1 && mouseY > ty && mouseY < ty + ph;
+  const overL = active && canL && abs(mouseX - lx) < GAL_ARROW * 1.5 && abs(mouseY - cy) < GAL_ARROW * 1.5;
+  const overR = active && canR && abs(mouseX - rx) < GAL_ARROW * 1.5 && abs(mouseY - cy) < GAL_ARROW * 1.5;
+  if (overL || overPageL) galArrowHover = -1;
+  if (overR || overPageR) galArrowHover = 1;
+  noFill();
+  stroke(DOT_COLOR[0], DOT_COLOR[1], DOT_COLOR[2]);
+  if (canL) {
+    strokeWeight(overL || overPageL ? 2.2 : 1.5);
+    line(lx + r * 0.5, cy - r, lx - r * 0.5, cy);
+    line(lx - r * 0.5, cy, lx + r * 0.5, cy + r);
+  }
+  if (canR) {
+    strokeWeight(overR || overPageR ? 2.2 : 1.5);
+    line(rx - r * 0.5, cy - r, rx + r * 0.5, cy);
+    line(rx + r * 0.5, cy, rx - r * 0.5, cy + r);
+  }
+  noStroke();
 }
 
 function videoGet() {
@@ -1326,6 +1478,9 @@ function mousePressed() {
       galIdx = 0;
       galPrev = -1;
       galT = 1;
+      bookIdx = 0;
+      bookFrom = 0;
+      bookT = 1;
     }
     return;
   }
@@ -1387,6 +1542,8 @@ function keyPressed() {
   }
   if (subOpen && !indexOpen && GALLERIES[subPage] && keyCode === LEFT_ARROW) galGo(-1);
   if (subOpen && !indexOpen && GALLERIES[subPage] && keyCode === RIGHT_ARROW) galGo(1);
+  if (subOpen && subPage === "prints" && keyCode === LEFT_ARROW) bookGo(-1);
+  if (subOpen && subPage === "prints" && keyCode === RIGHT_ARROW) bookGo(1);
   if (keyCode === ESCAPE && subOpen) {
     subOpen = false;
   } else if (keyCode === ESCAPE && panelOpen) {
@@ -1989,6 +2146,23 @@ function mouseWheel(event) {
     return false;
   }
   if (panelOpen && indexOpen) indexScrollTarget += event.delta;
+  if (panelOpen && subOpen && subPage === "prints" && abs(ex) > abs(ey)) {
+    const now = millis();
+    if (now - bookSwipeLast > 150) {
+      bookSwipeAcc = 0;
+      bookSwipeLock = false;
+    }
+    bookSwipeLast = now;
+    if (!bookSwipeLock) {
+      bookSwipeAcc += ex;
+      if (abs(bookSwipeAcc) > BOOK_SWIPE) {
+        bookGo(bookSwipeAcc > 0 ? 1 : -1);
+        bookSwipeAcc = 0;
+        bookSwipeLock = true;
+      }
+    }
+    return false;
+  }
   if (panelOpen && subOpen && subPage === "decode_sub" && !indexOpen) {
     decodeChartTarget = constrain(decodeChartTarget + event.delta / DECODE_CHART_STEP, 0, decodeChartRows() - DECODE_CHART_SHOW);
   }
