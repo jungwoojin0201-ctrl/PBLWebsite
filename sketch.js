@@ -25,10 +25,10 @@ const HOP_PAUSE = 1000;
 const REPEL_DIST = 6;
 const REPEL_RADIUS = 120;
 const REPEL_SMOOTH = 0.2;
-const CD_COVER_FILE = "cdcover.png";
+const CD_COVER_FILE = "CDCover.png";
 const CD_ITEMS = [
-  { disc: "productscd.png", type: "slide", label: "productstext.png", page: "products" },
-  { disc: "archivescd.png", type: "slide", label: "archivestext.png", page: "archives" },
+  { disc: "PRODUCTSCD.png", type: "slide", label: "productstext.png", page: "products" },
+  { disc: "ARCHIVESCD.png", type: "slide", label: "archivestext.png", page: "archives" },
   { disc: "silvercd.png", type: "case", label: "decodeandothers.png", page: "decode" },
   { disc: "mp3playerpink.png", type: "player", label: "sounds.png" },
 ];
