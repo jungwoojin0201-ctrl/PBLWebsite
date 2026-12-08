@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minimalist Spectrogram Art</title>
+  
+  <!-- p5.js and p5.sound Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/addons/p5.sound.min.js"></script>
+
+  <style>
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #ffffff; /* Blank white page */
+      font-family: sans-serif;
+    }
+    
+    #instruction {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #e0e0e0; /* Very subtle, faint text */
+      font-size: 24px;
+      font-weight: 300;
+      pointer-events: none; /* Let drag/drop events pass through to canvas */
+      transition: opacity 0.5s ease;
+      text-align: center;
+      user-select: none;
+    }
+
+    canvas {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <script>
+    let sound = null;
+    let fft;
+    let buffer;
+    let cvs;
+    let cWhite, cPink;
+
+    function setup() {
+      // Create a canvas that fills the entire window
+      cvs = createCanvas(windowWidth, windowHeight);
+      
+      // Create an offscreen buffer for perfectly smooth left-scrolling
+      buffer = createGraphics(windowWidth, windowHeight);
+      buffer.background(255); // Pure white background
+      
+      background(255);
+
+      // Initialize high-resolution FFT (8192 bins for extreme clarity)
+      fft = new p5.FFT(0.8, 8192);
+
+      // Define the gradient colors: White for silence, Neon Pink for loud signals
+      cWhite = color(255, 255, 255);
+      cPink = color(255, 20, 147); // Intense Neon Pink
+
+      // Handle drag and drop interaction on the canvas
+      cvs.drop(gotFile);
+    }
+
+    function draw() {
+      // Only draw and scroll if the sound is currently playing
+      if (sound && sound.isPlaying()) {
+        let spectrum = fft.analyze();
+
+        // 1. Shift the offscreen buffer left by 1 pixel
+        buffer.copy(buffer, 1, 0, buffer.width - 1, buffer.height, 0, 0, buffer.width - 1, buffer.height);
+
+        // Standard sample rate is usually 44.1kHz. Nyquist is half of that.
+        let nyquist = sampleRate() / 2;
+        let minFreq = 20; // 20 Hz (Low bass)
+        let maxFreq = Math.min(nyquist, 20000); // ~20 kHz (High treble)
+
+        // 2. Draw the new frequency data column on the rightmost edge
+        for (let y = 0; y < buffer.height; y++) {
+          // Logarithmic Y-axis: evenly maps musical octaves
+          let normalizedY = (buffer.height - 1 - y) / (buffer.height - 1); // 0 at bottom, 1 at top
+          let freq = minFreq * Math.pow(maxFreq / minFreq, normalizedY);
+          
+          // Map frequency to floating point FFT bin index
+          let binFloat = (freq / nyquist) * spectrum.length;
+          
+          // Sub-bin Linear Interpolation to eliminate blockiness/pixelation
+          let binFloor = Math.floor(binFloat);
+          let binCeil = Math.min(binFloor + 1, spectrum.length - 1);
+          let remainder = binFloat - binFloor;
+          
+          let valFloor = spectrum[binFloor] || 0;
+          let valCeil = spectrum[binCeil] || 0;
+          let amp = lerp(valFloor, valCeil, remainder);
+          
+          // Contrast Curve (Gamma Correction): suppress noise to pure white, boost strong signals
+          let normAmp = amp / 255.0;
+          let contrastAmp = Math.pow(normAmp, 2.5); // Exponential curve for starker contrast
+          
+          // Map amplitude to Neon Pink gradient (0 = White, 1 = Neon Pink)
+          let clampedAmp = Math.min(Math.max(contrastAmp, 0), 1);
+          let c = lerpColor(cWhite, cPink, clampedAmp);
+          
+          buffer.stroke(c);
+          buffer.point(buffer.width - 1, y);
+        }
+        
+        // Render the buffer onto the main visible canvas
+        image(buffer, 0, 0);
+      }
+    }
+
+    // Callback when a file is dropped onto the canvas
+    function gotFile(file) {
+      if (file.type === 'audio' || file.type.startsWith('audio/')) {
+        if (sound) {
+          sound.stop();
+        }
+        
+        userStartAudio();
+
+        sound = loadSound(file.file, () => {
+          buffer.background(255); // Clear the buffer to white
+          background(255);        // Clear the canvas
+          sound.play();
+        });
+      }
+    }
+
+    // Handle Spacebar and Delete/Backspace interactions
+    function keyPressed() {
+      // Spacebar: Toggle Play/Pause
+      if (key === ' ') {
+        if (sound) {
+          if (sound.isPlaying()) {
+            sound.pause();
+          } else {
+            sound.play();
+          }
+        }
+      }
+      
+      // Delete (46) or Backspace (8): Stop audio, remove file, and clear canvas
+      if (keyCode === 8 || keyCode === 46) {
+        if (sound) {
+          sound.stop();
+          sound = null;
+        }
+        buffer.background(255);
+        background(255);
+      }
+    }
+
+    // Keep the canvas full-screen if the window is resized
+    function windowResized() {
+      // Save current drawing buffer
+      let prevImg = buffer.get();
+      
+      resizeCanvas(windowWidth, windowHeight);
+      
+      // Recreate buffer to match new dimensions
+      buffer = createGraphics(windowWidth, windowHeight);
+      buffer.background(255);
+      buffer.image(prevImg, 0, 0); // Restore previous drawing
+      
+      background(255);
+      image(buffer, 0, 0);
+    }
+  </script>
+</body>
+</html>
