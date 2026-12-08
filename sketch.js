@@ -149,6 +149,18 @@ const DECODE_REPEL_DIST = 4;
 const DECODE_REPEL_RADIUS = 100;
 const DECODE_NUM_PER_LINE = 6;
 const DECODE_NUM_FIT = 0.8;
+const DECODE_CHART_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ.";
+const DECODE_CHART_COLS = 3;
+const DECODE_CHART_SHOW = 3;
+const DECODE_CHART_FADE = 0.2;
+const DECODE_CHART_STEP = 150;
+const DECODE_CHART_EASE = 0.12;
+const DECODE_CHART_GLYPH = 0.38;
+const DECODE_CHART_HEAD = 0.4;
+const DECODE_CHART_GAP = 1.6;
+const DECODE_CHART_DOT = 0.4;
+const DECODE_CHART_LINE_ALPHA = 50;
+const DOT_GLYPHS = {"A":[[0.5,0.0],[1.5,0.0],[2.5,0.0],[3.5,0.0],[0.0,1.0],[4.0,1.0],[0.0,2.0],[4.0,2.0],[0.0,3.0],[4.0,3.0],[0.0,4.0],[1.0,4.0],[2.0,4.0],[3.0,4.0],[4.0,4.0],[0.0,5.0],[4.0,5.0],[0.0,6.0],[4.0,6.0],[0.0,7.0],[4.0,7.0]],"B":[[0.0,0.0],[1.0,0.0],[2.0,0.0],[3.0,0.0],[0.0,1.0],[4.0,1.0],[0.0,2.0],[4.0,2.0],[0.0,3.0],[1.0,3.0],[2.0,3.0],[3.0,3.0],[0.0,4.0],[4.0,4.0],[0.0,5.0],[4.0,5.0],[0.0,6.0],[4.0,6.0],[0.0,7.0],[1.0,7.0],[2.0,7.0],[3.0,7.0]],"C":[[1.0,0.0],[2.0,0.0],[3.0,0.0],[0.0,1.0],[0.0,2.0],[0.0,3.0],[0.0,4.0],[0.0,5.0],[0.0,6.0],[1.0,7.0],[2.0,7.0],[3.0,7.0]],"D":[[0.0,0.0],[1.0,0.0],[2.0,0.0],[3.0,0.0],[0.0,1.0],[4.0,1.0],[0.0,2.0],[4.0,2.0],[0.0,3.0],[4.0,3.0],[0.0,4.0],[4.0,4.0],[0.0,5.0],[4.0,5.0],[0.0,6.0],[4.0,6.0],[0.0,7.0],[1.0,7.0],[2.0,7.0],[3.0,7.0]],"E":[[0.0,0.0],[1.0,0.0],[2.0,0.0],[3.0,0.0],[4.0,0.0],[0.0,1.0],[0.0,2.0],[0.0,3.0],[0.0,4.0],[1.0,4.0],[2.0,4.0],[3.0,4.0],[4.0,4.0],[0.0,5.0],[0.0,6.0],[0.0,7.0],[1.0,7.0],[2.0,7.0],[3.0,7.0],[4.0,7.0]],"F":[[0.0,0.0],[1.0,0.0],[2.0,0.0],[3.0,0.0],[4.0,0.0],[0.0,1.0],[0.0,2.0],[0.0,3.0],[0.0,4.0],[1.0,4.0],[2.0,4.0],[3.0,4.0],[4.0,4.0],[0.0,5.0],[0.0,6.0],[0.0,7.0]],"G":[[1.0,0.0],[2.0,0.0],[3.0,0.0],[0.0,1.0],[0.0,2.0],[0.0,3.0],[0.0,4.0],[0.0,5.0],[2.0,5.0],[3.0,5.0],[0.0,6.0],[3.0,6.0],[1.0,7.0],[2.0,7.0],[3.0,7.0]],"H":[[0.0,0.0],[4.0,0.0],[0.0,1.0],[4.0,1.0],[0.0,2.0],[4.0,2.0],[0.0,3.0],[4.0,3.0],[0.0,4.0],[1.0,4.0],[2.0,4.0],[3.0,4.0],[4.0,4.0],[0.0,5.0],[4.0,5.0],[0.0,6.0],[4.0,6.0],[0.0,7.0],[4.0,7.0]],"I":[[0.0,0.0],[0.0,1.0],[0.0,2.0],[0.0,3.0],[0.0,4.0],[0.0,5.0],[0.0,6.0],[0.0,7.0]],"J":[[4.0,0.0],[4.0,1.0],[4.0,2.0],[4.0,3.0],[4.0,4.0],[0.0,5.0],[4.0,5.0],[0.0,6.0],[4.0,6.0],[1.0,7.0],[2.0,7.0],[3.0,7.0]],"K":[[0.0,0.0],[4.0,0.0],[0.0,1.0],[2.75,1.25],[0.0,2.0],[1.5,2.5],[0.0,3.0],[1.0,3.5],[0.0,4.0],[1.5,4.5],[0.0,5.0],[2.75,5.75],[0.0,6.0],[0.0,7.0],[4.0,7.0]],"L":[[0.0,0.0],[0.0,1.0],[0.0,2.0],[0.0,3.0],[0.0,4.0],[0.0,5.0],[0.0,6.0],[0.0,7.0],[1.0,7.0],[2.0,7.0],[3.0,7.0]],"M":[[0.0,0.0],[5.0,0.0],[0.0,1.0],[1.0,1.0],[4.0,1.0],[5.0,1.0],[0.0,2.0],[2.0,2.0],[3.0,2.0],[5.0,2.0],[0.0,3.0],[2.5,3.0],[5.0,3.0],[0.0,4.0],[5.0,4.0],[0.0,5.0],[5.0,5.0],[0.0,6.0],[5.0,6.0],[0.0,7.0],[5.0,7.0]],"N":[[0.0,0.0],[4.0,0.0],[0.0,1.0],[1.0,1.0],[4.0,1.0],[0.0,2.0],[1.5,2.0],[4.0,2.0],[0.0,3.0],[2.0,3.0],[4.0,3.0],[0.0,4.0],[2.0,4.0],[4.0,4.0],[0.0,5.0],[2.5,5.0],[4.0,5.0],[0.0,6.0],[3.0,6.0],[4.0,6.0],[0.0,7.0],[4.0,7.0]],"O":[[1.0,0.0],[2.0,0.0],[3.0,0.0],[0.0,1.0],[4.0,1.0],[0.0,2.0],[4.0,2.0],[0.0,3.0],[4.0,3.0],[0.0,4.0],[4.0,4.0],[0.0,5.0],[4.0,5.0],[0.0,6.0],[4.0,6.0],[1.0,7.0],[2.0,7.0],[3.0,7.0]],"P":[[0.0,0.0],[1.0,0.0],[2.0,0.0],[3.0,0.0],[0.0,1.0],[4.0,1.0],[0.0,2.0],[4.0,2.0],[0.0,3.0],[1.0,3.0],[2.0,3.0],[3.0,3.0],[0.0,4.0],[0.0,5.0],[0.0,6.0],[0.0,7.0]],"Q":[[1.0,0.0],[2.0,0.0],[3.0,0.0],[0.0,1.0],[4.0,1.0],[0.0,2.0],[4.0,2.0],[0.0,3.0],[4.0,3.0],[0.0,4.0],[4.0,4.0],[0.0,5.0],[2.0,5.0],[4.0,5.0],[0.0,6.0],[3.0,6.0],[4.0,6.0],[1.0,7.0],[2.0,7.0],[3.0,7.0],[4.0,7.0]],"R":[[0.0,0.0],[1.0,0.0],[2.0,0.0],[3.0,0.0],[0.0,1.0],[4.0,1.0],[0.0,2.0],[4.0,2.0],[0.0,3.0],[1.0,3.0],[2.0,3.0],[3.0,3.0],[0.0,4.0],[1.0,4.0],[2.0,4.5],[0.0,5.0],[2.5,5.5],[0.0,6.0],[3.5,6.0],[0.0,7.0],[4.0,7.0]],"S":[[1.5,0.0],[2.5,0.0],[3.5,0.0],[4.5,0.0],[0.5,0.5],[0.0,1.5],[0.5,2.5],[1.5,3.5],[2.5,3.5],[3.5,3.5],[4.5,4.0],[5.0,5.0],[4.5,6.0],[0.5,7.0],[1.5,7.0],[2.5,7.0],[3.5,7.0]],"T":[[0.0,0.0],[1.0,0.0],[2.0,0.0],[3.0,0.0],[4.0,0.0],[2.0,1.0],[2.0,2.0],[2.0,3.0],[2.0,4.0],[2.0,5.0],[2.0,6.0],[2.0,7.0]],"U":[[0.0,0.0],[4.0,0.0],[0.0,1.0],[4.0,1.0],[0.0,2.0],[4.0,2.0],[0.0,3.0],[4.0,3.0],[0.0,4.0],[4.0,4.0],[0.0,5.0],[4.0,5.0],[0.0,6.0],[4.0,6.0],[1.0,7.0],[2.0,7.0],[3.0,7.0]],"V":[[0.0,0.0],[5.0,0.0],[0.5,1.0],[4.5,1.0],[0.5,2.0],[4.5,2.0],[1.0,3.0],[4.0,3.0],[1.0,4.0],[4.0,4.0],[1.5,5.0],[3.5,5.0],[2.0,6.0],[3.0,6.0],[2.5,7.0]],"W":[[0.0,0.0],[5.0,0.0],[0.0,1.0],[5.0,1.0],[0.0,2.0],[5.0,2.0],[0.0,3.0],[5.0,3.0],[0.0,4.0],[2.5,4.0],[5.0,4.0],[0.0,5.0],[2.0,5.0],[3.0,5.0],[5.0,5.0],[0.0,6.0],[1.0,6.0],[4.0,6.0],[5.0,6.0],[0.0,7.0],[5.0,7.0]],"X":[[0.0,0.0],[4.0,0.0],[0.5,1.0],[3.5,1.0],[1.0,2.0],[3.0,2.0],[1.5,3.0],[2.5,3.0],[1.5,4.0],[2.5,4.0],[1.0,5.0],[3.0,5.0],[0.5,6.0],[3.5,6.0],[0.0,7.0],[4.0,7.0]],"Y":[[0.0,0.0],[4.0,0.0],[0.5,1.0],[3.5,1.0],[1.0,2.0],[3.0,2.0],[1.5,3.0],[2.5,3.0],[2.0,4.0],[2.0,5.0],[2.0,6.0],[2.0,7.0]],"Z":[[0.0,0.0],[1.0,0.0],[2.0,0.0],[3.0,0.0],[4.0,0.0],[3.5,1.0],[3.0,2.0],[2.5,3.0],[2.0,4.0],[1.5,5.0],[1.0,6.0],[0.0,7.0],[1.0,7.0],[2.0,7.0],[3.0,7.0],[4.0,7.0]],"1":[[0.0,0.503],[1.008,0.002],[1.008,1.0],[1.008,1.995],[1.008,2.994],[1.008,3.99],[1.008,4.993],[1.008,5.993],[1.008,6.995]],"2":[[0.0,5.994],[0.001,6.991],[0.296,1.153],[0.758,5.155],[1.079,6.993],[1.096,0.284],[1.758,4.543],[2.155,6.993],[2.156,0.003],[2.756,3.931],[3.157,6.994],[3.239,0.305],[3.748,3.236],[3.978,1.153],[4.207,2.192],[4.207,6.992]],"3":[[0.0,6.106],[0.001,1.205],[0.848,0.296],[0.848,6.803],[0.929,3.475],[1.864,7.0],[1.865,0.003],[1.971,3.475],[2.915,0.188],[2.915,6.803],[3.009,3.495],[3.833,0.805],[3.833,6.106],[3.892,2.808],[3.977,4.151],[4.292,1.764],[4.292,5.131]],".":[[0,7]]};
 const ARCHIVE_COLS = 4;
 const ARCHIVE_STEP = 250;
 const ARCHIVE_GROW = 500;
@@ -303,6 +315,10 @@ let decodeV = 0;
 let decodeNums = [];
 let decodeNumV = [];
 let decodeLetV = [];
+let decodeChart = null;
+let decodeChartV = 0;
+let decodeChartScroll = 0;
+let decodeChartTarget = 0;
 let grids = {
   archives: { t: 0, words: [], nums: [], hover: [], numV: [], letV: [], pages: ARCHIVE_PAGES, covers: ARCHIVE_COVERS, coverImgs: [] },
   products: { t: 0, words: [], nums: [], hover: [], numV: [], letV: [], pages: PRODUCT_PAGES, covers: PRODUCT_COVERS, coverImgs: [], fit: PRODUCT_WORD_FIT },
@@ -501,6 +517,11 @@ function drawPanel() {
   if (indexOpen && !(subOpen && GAL_THUMBS[subPage])) indexOpen = false;
   indexV = indexOpen ? min(1, indexV + dt / INDEX_TIME) : max(0, indexV - dt / INDEX_TIME);
   galT = min(1, galT + dt / GAL_SLIDE);
+  if (subOpen && subPage === "decode_sub") decodeChartV = min(1, decodeChartV + dt / LABEL_BUILD_TIME);
+  if (subV <= 0.001) {
+    decodeChartV = 0;
+    decodeChartScroll = decodeChartTarget = 0;
+  }
   if (panelOpen && panelPage === "decode") decodeV = min(1, decodeV + dt / LABEL_BUILD_TIME);
   if (panelOpen && grids[panelPage]) grids[panelPage].t += dt;
   if (panelV <= 0.001) {
@@ -527,6 +548,7 @@ function drawPanel() {
     const bh = drawPanelFrame(easeInOut(subV), true, (x, y, w, h) => {
       if (GALLERIES[subPage]) drawGallery(subPage, x, y, w, h, subOn && !indexOpen && indexV < 0.01);
       if (subPage === "videos") drawVideo(x, y, w, h, subOn);
+      if (subPage === "decode_sub") drawDecodeChart(x, y, w, h, dt);
       drawSaved(x, y, w, h);
       if (indexV > 0.001) drawIndex(subPage, x, y, w, h, subOn && indexOpen);
     });
@@ -1156,6 +1178,109 @@ function drawDecodeMenu(x, y, w, h, active, dt) {
     if (decodeLetV[i] > 0) drawSet(dw.dots, x0, y0, sc, decodeLetV[i]);
     if (nw && decodeNumV[i] > 0) drawSet(nw.dots, x + w / 2 - ntw / 2, cyw - nth / 2, nsc, decodeNumV[i]);
   });
+}
+
+function decodeChartRows() {
+  return ceil(DECODE_CHART_LETTERS.length / DECODE_CHART_COLS);
+}
+
+function decodeCode(i) {
+  return "" + (floor(i / 9) + 1) + (floor((i % 9) / 3) + 1) + (i % 3 + 1);
+}
+
+function glyphWord(str, x0, y0, sz) {
+  const out = [];
+  let cx = x0;
+  for (const ch of str) {
+    const g = DOT_GLYPHS[ch];
+    if (!g) {
+      cx += 3 * sz;
+      continue;
+    }
+    let gw = 0;
+    for (const p of g) {
+      out.push({ x: cx + p[0] * sz, y: y0 + p[1] * sz, u: Math.random(), s: Math.random() * 1000 });
+      gw = max(gw, p[0]);
+    }
+    cx += (gw + DECODE_CHART_GAP) * sz;
+  }
+  return { dots: out, w: cx - x0 - DECODE_CHART_GAP * sz };
+}
+
+function buildDecodeChart() {
+  const rows = decodeChartRows();
+  const per = rows;
+  const letterW = max(6 + DECODE_CHART_GAP, glyphWord("LETTER", 0, 0, DECODE_CHART_HEAD).w + 3);
+  const codeW = glyphWord("333", 0, 0, 1).w;
+  const cellW = letterW + 4 + codeW;
+  const groupGap = 7;
+  const totalW = cellW * DECODE_CHART_COLS + groupGap * (DECODE_CHART_COLS - 1);
+  const head = [];
+  const lines = [];
+  const rowDots = [];
+  for (let r = 0; r < rows; r++) rowDots.push([]);
+  for (let c = 0; c < DECODE_CHART_COLS; c++) {
+    const gx = c * (cellW + groupGap);
+    lines.push({ x: gx, w: cellW });
+    const hs = DECODE_CHART_HEAD;
+    head.push(...glyphWord("LETTER", gx, 0, hs).dots);
+    head.push(...glyphWord("CODE", gx + letterW + 4, 0, hs).dots);
+    for (let r = 0; r < per; r++) {
+      const i = c * per + r;
+      if (i >= DECODE_CHART_LETTERS.length) continue;
+      rowDots[r].push(...glyphWord(DECODE_CHART_LETTERS[i], gx, 0, 1).dots);
+      rowDots[r].push(...glyphWord(decodeCode(i), gx + letterW + 4, 0, 1).dots);
+    }
+  }
+  return { head, rowDots, lines, totalW };
+}
+
+function drawDecodeChart(x, y, w, h, dt) {
+  if (!decodeChart) decodeChart = buildDecodeChart();
+  const C = decodeChart;
+  decodeChartScroll = lerp(decodeChartScroll, decodeChartTarget, DECODE_CHART_EASE);
+  if (abs(decodeChartScroll - decodeChartTarget) < 0.001) decodeChartScroll = decodeChartTarget;
+  const rows = C.rowDots.length;
+  const rowH = h * 0.8 / (DECODE_CHART_SHOW + 2 + DECODE_CHART_HEAD * 1.6);
+  const u = min(rowH * DECODE_CHART_GLYPH / 7, w * 0.82 / C.totalW);
+  const gw = C.totalW * u;
+  const x0 = x + w / 2 - gw / 2;
+  const headH = 7 * u * DECODE_CHART_HEAD;
+  const blockH = headH + rowH * 0.6 + rowH * (DECODE_CHART_SHOW + 2);
+  const headY = y + h / 2 - blockH / 2;
+  const lineY0 = headY + headH + rowH * 0.3;
+  const rowsTop = lineY0 + rowH;
+  const step = floor(millis() / LABEL_FLICKER_MS);
+  const v = decodeChartV;
+  const dr = DECODE_CHART_DOT * u;
+  const ctx = drawingContext;
+
+  noStroke();
+  fill(DOT_COLOR[0], DOT_COLOR[1], DOT_COLOR[2]);
+  for (const d of C.head) if (flickerOn(d, v, step)) circle(x0 + d.x * u, headY + d.y * u, dr * 2 * DECODE_CHART_HEAD);
+  stroke(DOT_COLOR[0], DOT_COLOR[1], DOT_COLOR[2], DECODE_CHART_LINE_ALPHA * v);
+  strokeWeight(1);
+  for (const L of C.lines) line(x0 + L.x * u, lineY0, x0 + (L.x + L.w) * u, lineY0);
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, lineY0 + 1, w, rowH * (DECODE_CHART_SHOW + 2) - 1);
+  ctx.clip();
+  for (let r = 0; r < rows; r++) {
+    const rel = r - decodeChartScroll;
+    const far = rel < 0 ? -rel : max(0, rel - (DECODE_CHART_SHOW - 1));
+    if (far >= 2) continue;
+    const a = far <= 1 ? lerp(1, DECODE_CHART_FADE, far) : DECODE_CHART_FADE * (2 - far);
+    const top = rowsTop + rel * rowH;
+    const gy = top + rowH / 2 - 3.5 * u;
+    noStroke();
+    fill(DOT_COLOR[0], DOT_COLOR[1], DOT_COLOR[2], 255 * a);
+    for (const d of C.rowDots[r]) if (flickerOn(d, v, step)) circle(x0 + d.x * u, gy + d.y * u, dr * 2);
+    stroke(DOT_COLOR[0], DOT_COLOR[1], DOT_COLOR[2], DECODE_CHART_LINE_ALPHA * a * v);
+    strokeWeight(1);
+    for (const L of C.lines) line(x0 + L.x * u, top + rowH, x0 + (L.x + L.w) * u, top + rowH);
+  }
+  ctx.restore();
 }
 
 function mousePressed() {
@@ -1864,6 +1989,9 @@ function mouseWheel(event) {
     return false;
   }
   if (panelOpen && indexOpen) indexScrollTarget += event.delta;
+  if (panelOpen && subOpen && subPage === "decode_sub" && !indexOpen) {
+    decodeChartTarget = constrain(decodeChartTarget + event.delta / DECODE_CHART_STEP, 0, decodeChartRows() - DECODE_CHART_SHOW);
+  }
   if (panelOpen) return false;
   const n = CD_ITEMS.length;
   cdScrollTarget = constrain(cdScrollTarget + event.delta / CD_SCROLL_STEP, -1, n - 1);
