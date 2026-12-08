@@ -178,6 +178,7 @@ const BOOK_SIDE = 120;
 const BOOK_PAD = 60;
 const BOOK_SHADOW = 0.18;
 const BOOK_SWIPE = 60;
+const BOOK_CLEAR = [35, 43];
 const ARCHIVE_NUM_LINE_GAP = 3;
 const PRODUCT_WORDS = ["outerword.png", "bottomword.png", "innerwearword.png"];
 const PRODUCT_NUMS = ["outernumber.png", "bottomnumber.png", "innerwearnumber.png"];
@@ -892,7 +893,8 @@ function bookPageFile(i) {
     if (i === n - 2) return null;
     if (i === n - 1) p = BOOK_PAGES - 1;
   }
-  return BOOK_DIR + String(p + 1).padStart(3, "0") + ".jpg";
+  const clear = p + 1 >= BOOK_CLEAR[0] && p + 1 <= BOOK_CLEAR[1];
+  return BOOK_DIR + String(p + 1).padStart(3, "0") + (clear ? ".png" : ".jpg");
 }
 
 function bookImg(i) {
@@ -907,6 +909,11 @@ function bookImg(i) {
     bookImgs[i] = im;
   }
   return bookImgs[i].complete && bookImgs[i].naturalWidth ? bookImgs[i] : null;
+}
+
+function bookIsClear(i) {
+  const f = bookPageFile(i);
+  return !!f && f.endsWith(".png");
 }
 
 function bookGo(d) {
@@ -944,7 +951,7 @@ function drawBook(x, y, w, h, active) {
       const ck = "book_" + i;
       keep[ck] = true;
       ctx.drawImage(hqSource(ck, im, pw), px, yy, pwid, hh);
-    } else {
+    } else if (!bookIsClear(i)) {
       ctx.fillStyle = "#fff";
       ctx.fillRect(px, yy, pwid, hh);
     }
@@ -961,6 +968,8 @@ function drawBook(x, y, w, h, active) {
   const bx0 = leftI >= 0 ? sx - pw : hasL ? sx - lwNow : sx;
   const bx1 = rightI >= 0 ? sx + pw : hasR ? sx + lwNow : sx;
   if (bx1 > bx0) softShadow([[bx0, ty], [bx1, ty], [bx1, ty + ph], [bx0, ty + ph]], null, BOOK_SHADOW, 30);
+  if (leftI >= 0 && bookIsClear(leftI) && leftI - 2 >= 1) page(leftI - 2, sx - pw, pw, 0);
+  if (rightI >= 0 && bookIsClear(rightI) && rightI + 2 <= n - 2) page(rightI + 2, sx, pw, 0);
   if (leftI >= 0) page(leftI, sx - pw, pw, 0);
   if (rightI >= 0) page(rightI, sx, pw, 0);
   if (leftI >= 0 && rightI >= 0) {
